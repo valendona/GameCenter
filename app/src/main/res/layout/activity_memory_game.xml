@@ -6,7 +6,7 @@
     android:background="#2D2B55"
     android:fitsSystemWindows="true">
 
-    <!-- Header -->
+    <!-- Header  -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
