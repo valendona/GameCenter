@@ -13,8 +13,15 @@ import com.example.juegomacia.R;
 
 import java.util.List;
 
+/**
+ * Adapter del juego de Memoria para RecyclerView.
+ * Cada carta puede estar en tres estados: boca abajo (?), volteada (símbolo visible)
+ * o emparejada (símbolo visible con fondo verde).
+ * El tamaño de cada carta se fija en construcción para adaptarse a la dificultad elegida.
+ */
 public class MemoryAdapter extends RecyclerView.Adapter<MemoryAdapter.CardViewHolder> {
 
+    /** Interfaz para notificar al Activity cuando el usuario toca una carta. */
     public interface OnCardClickListener {
         void onCardClick(int position);
     }
@@ -23,10 +30,6 @@ public class MemoryAdapter extends RecyclerView.Adapter<MemoryAdapter.CardViewHo
     private final Context context;
     private OnCardClickListener listener;
     private final int cardSizePx;
-
-    public MemoryAdapter(Context context, List<MemoryCard> cards) {
-        this(context, cards, (int)(72 * context.getResources().getDisplayMetrics().density));
-    }
 
     public MemoryAdapter(Context context, List<MemoryCard> cards, int cardSizePx) {
         this.context = context;
@@ -40,7 +43,6 @@ public class MemoryAdapter extends RecyclerView.Adapter<MemoryAdapter.CardViewHo
     @Override
     public CardViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(context).inflate(R.layout.item_memory_card, parent, false);
-        // Aplicar tamaño dinámico
         ViewGroup.LayoutParams lp = v.getLayoutParams();
         lp.width  = cardSizePx;
         lp.height = cardSizePx;
@@ -51,23 +53,27 @@ public class MemoryAdapter extends RecyclerView.Adapter<MemoryAdapter.CardViewHo
     @Override
     public void onBindViewHolder(@NonNull CardViewHolder holder, int position) {
         MemoryCard card = cards.get(position);
-        float density = context.getResources().getDisplayMetrics().density;
-        float cardDp  = cardSizePx / density;
-        float symbolSp  = Math.max(10f, cardDp * 0.40f);
+        float density    = context.getResources().getDisplayMetrics().density;
+        float cardDp     = cardSizePx / density;
+        float symbolSp   = Math.max(10f, cardDp * 0.40f);
         float questionSp = Math.max(10f, cardDp * 0.35f);
 
         if (card.isFlipped() || card.isMatched()) {
+            // Carta volteada: mostrar símbolo con fondo blanco (o verde si está emparejada)
             holder.tvSymbol.setText(card.getSymbol());
             holder.tvSymbol.setTextSize(symbolSp);
             holder.cardView.setCardBackgroundColor(card.isMatched() ?
                     context.getResources().getColor(android.R.color.holo_green_light, null) :
                     context.getResources().getColor(android.R.color.white, null));
         } else {
+            // Carta boca abajo: mostrar "?" con fondo azul
             holder.tvSymbol.setText("?");
             holder.tvSymbol.setTextSize(questionSp);
-            holder.cardView.setCardBackgroundColor(context.getResources().getColor(android.R.color.holo_blue_dark, null));
+            holder.cardView.setCardBackgroundColor(
+                    context.getResources().getColor(android.R.color.holo_blue_dark, null));
         }
 
+        // Las cartas ya emparejadas no son clicables
         if (card.isMatched()) {
             holder.cardView.setOnClickListener(null);
         } else {
@@ -90,4 +96,3 @@ public class MemoryAdapter extends RecyclerView.Adapter<MemoryAdapter.CardViewHo
         }
     }
 }
-

@@ -12,36 +12,42 @@ import com.example.juegomacia.model.User;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Helper de SQLite que gestiona las dos tablas de la app: "users" y "scores".
+ * Sigue el patrón Singleton para que toda la app comparta la misma instancia.
+ *
+ * Tabla "users":  credenciales, nombre visible, foto y puntos totales.
+ * Tabla "scores": historial de partidas (juego, puntos, duración, fecha).
+ *
+ * Los puntos totales de un usuario se calculan como la suma del récord de cada juego
+ * y se recalculan automáticamente cada vez que se inserta una nueva puntuación.
+ */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
-    private static final String DB_NAME = "gamecenter.db";
-    private static final int DB_VERSION = 1;
+    private static final String DB_NAME    = "gamecenter.db";
+    private static final int    DB_VERSION = 2;
 
-    // Users table
-    public static final String TABLE_USERS = "users";
-    public static final String COL_USER_ID = "id";
-    public static final String COL_USERNAME = "username";
-    public static final String COL_PASSWORD = "password";
-    public static final String COL_DISPLAY_NAME = "display_name";
-    public static final String COL_STATUS = "status";
-    public static final String COL_PHOTO_PATH = "photo_path";
-    public static final String COL_POINTS = "points";
+    public static final String TABLE_USERS         = "users";
+    public static final String COL_USER_ID         = "id";
+    public static final String COL_USERNAME        = "username";
+    public static final String COL_PASSWORD        = "password";
+    public static final String COL_DISPLAY_NAME    = "display_name";
+    public static final String COL_PHOTO_PATH      = "photo_path";
+    public static final String COL_POINTS          = "points";
 
-    // Scores table
-    public static final String TABLE_SCORES = "scores";
-    public static final String COL_SCORE_ID = "id";
-    public static final String COL_SCORE_USERNAME = "username";
-    public static final String COL_GAME_NAME = "game_name";
-    public static final String COL_SCORE = "score";
-    public static final String COL_DURATION = "duration_seconds";
-    public static final String COL_CREATED_AT = "created_at";
+    public static final String TABLE_SCORES        = "scores";
+    public static final String COL_SCORE_ID        = "id";
+    public static final String COL_SCORE_USERNAME  = "username";
+    public static final String COL_GAME_NAME       = "game_name";
+    public static final String COL_SCORE           = "score";
+    public static final String COL_DURATION        = "duration_seconds";
+    public static final String COL_CREATED_AT      = "created_at";
 
     private static DatabaseHelper instance;
 
+    /** Devuelve la instancia única; la crea si aún no existe. */
     public static synchronized DatabaseHelper getInstance(Context context) {
-        if (instance == null) {
-            instance = new DatabaseHelper(context.getApplicationContext());
-        }
+        if (instance == null) instance = new DatabaseHelper(context.getApplicationContext());
         return instance;
     }
 
@@ -51,36 +57,36 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
+        // Crear tabla de usuarios con campo UNIQUE en username
         db.execSQL("CREATE TABLE " + TABLE_USERS + " (" +
-                COL_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                COL_USERNAME + " TEXT UNIQUE NOT NULL, " +
-                COL_PASSWORD + " TEXT NOT NULL, " +
-                COL_DISPLAY_NAME + " TEXT, " +
-                COL_STATUS + " TEXT DEFAULT 'Jugador', " +
-                COL_PHOTO_PATH + " TEXT, " +
-                COL_POINTS + " INTEGER DEFAULT 0)");
+                COL_USER_ID       + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_USERNAME      + " TEXT UNIQUE NOT NULL, " +
+                COL_PASSWORD      + " TEXT NOT NULL, " +
+                COL_DISPLAY_NAME  + " TEXT, " +
+                COL_PHOTO_PATH    + " TEXT, " +
+                COL_POINTS        + " INTEGER DEFAULT 0)");
 
+        // Crear tabla de puntuaciones
         db.execSQL("CREATE TABLE " + TABLE_SCORES + " (" +
-                COL_SCORE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_SCORE_ID       + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 COL_SCORE_USERNAME + " TEXT NOT NULL, " +
-                COL_GAME_NAME + " TEXT NOT NULL, " +
-                COL_SCORE + " INTEGER NOT NULL, " +
-                COL_DURATION + " INTEGER DEFAULT 0, " +
-                COL_CREATED_AT + " TEXT NOT NULL)");
+                COL_GAME_NAME      + " TEXT NOT NULL, " +
+                COL_SCORE          + " INTEGER NOT NULL, " +
+                COL_DURATION       + " INTEGER DEFAULT 0, " +
+                COL_CREATED_AT     + " TEXT NOT NULL)");
 
-        // Default users
-        insertDefaultUser(db, "admin", "admin123", "Administrador", "Pro Gamer");
-        insertDefaultUser(db, "player1", "pass1", "Jugador Uno", "Novato");
-        insertDefaultUser(db, "player2", "pass2", "Jugador Dos", "Amateur");
+        // Insertar usuario de ejemplo para pruebas
+        insertDefaultUser(db, "admin",   "admin123", "Administrador");
+
     }
 
-    private void insertDefaultUser(SQLiteDatabase db, String username, String password, String displayName, String status) {
+    private void insertDefaultUser(SQLiteDatabase db, String username, String password,
+                                   String displayName) {
         ContentValues cv = new ContentValues();
-        cv.put(COL_USERNAME, username);
-        cv.put(COL_PASSWORD, password);
+        cv.put(COL_USERNAME,     username);
+        cv.put(COL_PASSWORD,     password);
         cv.put(COL_DISPLAY_NAME, displayName);
-        cv.put(COL_STATUS, status);
-        cv.put(COL_POINTS, 0);
+        cv.put(COL_POINTS,       0);
         db.insert(TABLE_USERS, null, cv);
     }
 
@@ -91,23 +97,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    // ---- Users ----
-
-    public boolean insertUser(String username, String password, String displayName, String status) {
-        SQLiteDatabase db = getWritableDatabase();
+    public boolean insertUser(String username, String password, String displayName) {
         ContentValues cv = new ContentValues();
-        cv.put(COL_USERNAME, username);
-        cv.put(COL_PASSWORD, password);
+        cv.put(COL_USERNAME,     username);
+        cv.put(COL_PASSWORD,     password);
         cv.put(COL_DISPLAY_NAME, displayName);
-        cv.put(COL_STATUS, status);
-        cv.put(COL_POINTS, 0);
-        long result = db.insert(TABLE_USERS, null, cv);
-        return result != -1;
+        cv.put(COL_POINTS,       0);
+        return getWritableDatabase().insert(TABLE_USERS, null, cv) != -1;
     }
 
     public User getUser(String username, String password) {
-        SQLiteDatabase db = getReadableDatabase();
-        Cursor cursor = db.query(TABLE_USERS, null,
+        Cursor cursor = getReadableDatabase().query(TABLE_USERS, null,
                 COL_USERNAME + "=? AND " + COL_PASSWORD + "=?",
                 new String[]{username, password}, null, null, null);
         if (cursor != null && cursor.moveToFirst()) {
@@ -119,8 +119,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public User getUserByUsername(String username) {
-        SQLiteDatabase db = getReadableDatabase();
-        Cursor cursor = db.query(TABLE_USERS, null,
+        Cursor cursor = getReadableDatabase().query(TABLE_USERS, null,
                 COL_USERNAME + "=?", new String[]{username}, null, null, null);
         if (cursor != null && cursor.moveToFirst()) {
             User user = cursorToUser(cursor);
@@ -131,40 +130,31 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public boolean updateUserPoints(String username, int points) {
-        SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put(COL_POINTS, points);
-        int rows = db.update(TABLE_USERS, cv, COL_USERNAME + "=?", new String[]{username});
-        return rows > 0;
+        return getWritableDatabase().update(TABLE_USERS, cv, COL_USERNAME + "=?",
+                new String[]{username}) > 0;
     }
 
     public boolean updateUserPhoto(String username, String photoPath) {
-        SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put(COL_PHOTO_PATH, photoPath);
-        int rows = db.update(TABLE_USERS, cv, COL_USERNAME + "=?", new String[]{username});
-        return rows > 0;
+        return getWritableDatabase().update(TABLE_USERS, cv, COL_USERNAME + "=?",
+                new String[]{username}) > 0;
     }
 
     public boolean updateDisplayName(String username, String displayName) {
-        SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put(COL_DISPLAY_NAME, displayName);
-        return db.update(TABLE_USERS, cv, COL_USERNAME + "=?", new String[]{username}) > 0;
+        return getWritableDatabase().update(TABLE_USERS, cv, COL_USERNAME + "=?",
+                new String[]{username}) > 0;
     }
 
     public boolean updatePassword(String username, String newPassword) {
-        SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put(COL_PASSWORD, newPassword);
-        return db.update(TABLE_USERS, cv, COL_USERNAME + "=?", new String[]{username}) > 0;
-    }
-
-    public boolean updateStatus(String username, String status) {
-        SQLiteDatabase db = getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        cv.put(COL_STATUS, status);
-        return db.update(TABLE_USERS, cv, COL_USERNAME + "=?", new String[]{username}) > 0;
+        return getWritableDatabase().update(TABLE_USERS, cv, COL_USERNAME + "=?",
+                new String[]{username}) > 0;
     }
 
     public boolean checkPassword(String username, String password) {
@@ -172,8 +162,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     /**
-     * Calcula el rango del usuario según su puntuación total de récords.
-     * Rangos exigentes: requieren dominar varios juegos a alto nivel.
+     * Devuelve el rango correspondiente a una puntuación total.
+     * Los umbrales son: 200, 800, 2000, 5000, 10000, 20000.
      */
     public static String calcRank(int totalPoints) {
         if (totalPoints >= 20000) return "👑 Leyenda";
@@ -185,119 +175,97 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return "🌱 Principiante";
     }
 
-    private User cursorToUser(Cursor cursor) {
-        User user = new User();
-        user.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_USER_ID)));
-        user.setUsername(cursor.getString(cursor.getColumnIndexOrThrow(COL_USERNAME)));
-        user.setPassword(cursor.getString(cursor.getColumnIndexOrThrow(COL_PASSWORD)));
-        user.setDisplayName(cursor.getString(cursor.getColumnIndexOrThrow(COL_DISPLAY_NAME)));
-        user.setStatus(cursor.getString(cursor.getColumnIndexOrThrow(COL_STATUS)));
-        user.setPhotoPath(cursor.getString(cursor.getColumnIndexOrThrow(COL_PHOTO_PATH)));
-        user.setPoints(cursor.getInt(cursor.getColumnIndexOrThrow(COL_POINTS)));
-        return user;
-    }
-
-    // ---- Scores ----
-
-    public long insertScore(String username, String gameName, int score, int durationSeconds, String createdAt) {
-        SQLiteDatabase db = getWritableDatabase();
+    /**
+     * Inserta una puntuación y recalcula los puntos totales del usuario.
+     * @return el id de la fila insertada, o -1 si falló.
+     */
+    public long insertScore(String username, String gameName, int score,
+                            int durationSeconds, String createdAt) {
         ContentValues cv = new ContentValues();
         cv.put(COL_SCORE_USERNAME, username);
-        cv.put(COL_GAME_NAME, gameName);
-        cv.put(COL_SCORE, score);
-        cv.put(COL_DURATION, durationSeconds);
-        cv.put(COL_CREATED_AT, createdAt);
-        long id = db.insert(TABLE_SCORES, null, cv);
-
-        // Recalcular puntos = suma de récords (MAX por juego) para este usuario
+        cv.put(COL_GAME_NAME,      gameName);
+        cv.put(COL_SCORE,          score);
+        cv.put(COL_DURATION,       durationSeconds);
+        cv.put(COL_CREATED_AT,     createdAt);
+        long id = getWritableDatabase().insert(TABLE_SCORES, null, cv);
         recalcUserPoints(username);
         return id;
     }
 
-    /** Recalcula los puntos de un usuario como la suma del récord de cada juego */
+    /**
+     * Recalcula y actualiza los puntos totales del usuario en la tabla "users".
+     * Los puntos = suma del MAX de puntuación de cada juego distinto.
+     */
     public void recalcUserPoints(String username) {
-        SQLiteDatabase db = getWritableDatabase();
-        Cursor c = db.rawQuery(
+        Cursor c = getWritableDatabase().rawQuery(
             "SELECT SUM(max_score) FROM (" +
             "  SELECT MAX(" + COL_SCORE + ") AS max_score" +
             "  FROM " + TABLE_SCORES +
             "  WHERE " + COL_SCORE_USERNAME + " = ?" +
-            "  GROUP BY " + COL_GAME_NAME +
-            ")",
+            "  GROUP BY " + COL_GAME_NAME + ")",
             new String[]{username});
         int total = 0;
-        if (c != null && c.moveToFirst()) {
-            total = c.getInt(0);
-            c.close();
-        }
+        if (c != null && c.moveToFirst()) { total = c.getInt(0); c.close(); }
         updateUserPoints(username, total);
     }
 
     public List<Score> getAllScores(String orderBy) {
-        SQLiteDatabase db = getReadableDatabase();
         String order;
         switch (orderBy) {
             case "score": order = COL_SCORE + " DESC"; break;
-            case "name": order = COL_SCORE_USERNAME + " ASC"; break;
-            case "time": order = COL_CREATED_AT + " DESC"; break;
-            default: order = COL_CREATED_AT + " DESC"; break;
+            case "name":  order = COL_SCORE_USERNAME + " ASC"; break;
+            default:      order = COL_CREATED_AT + " DESC"; break;
         }
-        Cursor cursor = db.query(TABLE_SCORES, null, null, null, null, null, order);
-        return cursorToScoreList(cursor);
+        return cursorToScoreList(getReadableDatabase().query(
+                TABLE_SCORES, null, null, null, null, null, order));
     }
 
     public List<Score> searchScoresByName(String name) {
-        SQLiteDatabase db = getReadableDatabase();
-        Cursor cursor = db.query(TABLE_SCORES, null,
+        return cursorToScoreList(getReadableDatabase().query(TABLE_SCORES, null,
                 COL_SCORE_USERNAME + " LIKE ?",
-                new String[]{"%" + name + "%"}, null, null, COL_CREATED_AT + " DESC");
-        return cursorToScoreList(cursor);
+                new String[]{"%" + name + "%"}, null, null, COL_CREATED_AT + " DESC"));
     }
 
     public List<Score> searchScoresByValue(String operator, int value) {
-        SQLiteDatabase db = getReadableDatabase();
-        String whereClause;
+        String where;
         switch (operator) {
-            case ">": whereClause = COL_SCORE + " > " + value; break;
-            case "<": whereClause = COL_SCORE + " < " + value; break;
-            default: whereClause = COL_SCORE + " = " + value; break;
+            case ">": where = COL_SCORE + " > " + value; break;
+            case "<": where = COL_SCORE + " < " + value; break;
+            default:  where = COL_SCORE + " = " + value; break;
         }
-        Cursor cursor = db.query(TABLE_SCORES, null, whereClause, null, null, null, COL_SCORE + " DESC");
-        return cursorToScoreList(cursor);
+        return cursorToScoreList(getReadableDatabase().query(
+                TABLE_SCORES, null, where, null, null, null, COL_SCORE + " DESC"));
     }
 
-    /** Devuelve el récord (máxima puntuación) de cada juego para el usuario dado */
+    /**
+     * Devuelve el mejor resultado (MAX score) de cada juego para un usuario.
+     * Usado en ScoresActivity y MainMenuActivity para mostrar récords y puntos totales.
+     */
     public List<Score> getBestScoresByUser(String username) {
-        SQLiteDatabase db = getReadableDatabase();
-        // Para cada game_name, obtener la fila con el score máximo del usuario
         String sql = "SELECT s.* FROM " + TABLE_SCORES + " s " +
                 "INNER JOIN (" +
                 "  SELECT " + COL_GAME_NAME + ", MAX(" + COL_SCORE + ") AS max_score " +
-                "  FROM " + TABLE_SCORES +
-                "  WHERE " + COL_SCORE_USERNAME + " = ? " +
+                "  FROM " + TABLE_SCORES + " WHERE " + COL_SCORE_USERNAME + " = ? " +
                 "  GROUP BY " + COL_GAME_NAME +
                 ") best ON s." + COL_GAME_NAME + " = best." + COL_GAME_NAME +
                 "  AND s." + COL_SCORE + " = best.max_score " +
                 "  AND s." + COL_SCORE_USERNAME + " = ? " +
                 "ORDER BY s." + COL_GAME_NAME + " ASC";
-        Cursor cursor = db.rawQuery(sql, new String[]{username, username});
-        return cursorToScoreList(cursor);
+        return cursorToScoreList(getReadableDatabase().rawQuery(sql, new String[]{username, username}));
     }
 
     public boolean deleteScore(int scoreId) {
-        SQLiteDatabase db = getWritableDatabase();
-        int rows = db.delete(TABLE_SCORES, COL_SCORE_ID + "=?", new String[]{String.valueOf(scoreId)});
-        return rows > 0;
+        return getWritableDatabase().delete(TABLE_SCORES, COL_SCORE_ID + "=?",
+                new String[]{String.valueOf(scoreId)}) > 0;
     }
 
     public void deleteAllScoresByUser(String username) {
-        SQLiteDatabase db = getWritableDatabase();
-        db.delete(TABLE_SCORES, COL_SCORE_USERNAME + "=?", new String[]{username});
+        getWritableDatabase().delete(TABLE_SCORES, COL_SCORE_USERNAME + "=?",
+                new String[]{username});
     }
 
     public Score getScoreById(int id) {
-        SQLiteDatabase db = getReadableDatabase();
-        Cursor cursor = db.query(TABLE_SCORES, null,
+        Cursor cursor = getReadableDatabase().query(TABLE_SCORES, null,
                 COL_SCORE_ID + "=?", new String[]{String.valueOf(id)}, null, null, null);
         if (cursor != null && cursor.moveToFirst()) {
             Score score = cursorToScore(cursor);
@@ -310,9 +278,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private List<Score> cursorToScoreList(Cursor cursor) {
         List<Score> list = new ArrayList<>();
         if (cursor != null) {
-            while (cursor.moveToNext()) {
-                list.add(cursorToScore(cursor));
-            }
+            while (cursor.moveToNext()) list.add(cursorToScore(cursor));
             cursor.close();
         }
         return list;
@@ -328,5 +294,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         score.setCreatedAt(cursor.getString(cursor.getColumnIndexOrThrow(COL_CREATED_AT)));
         return score;
     }
-}
 
+    private User cursorToUser(Cursor cursor) {
+        User user = new User();
+        user.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_USER_ID)));
+        user.setUsername(cursor.getString(cursor.getColumnIndexOrThrow(COL_USERNAME)));
+        user.setPassword(cursor.getString(cursor.getColumnIndexOrThrow(COL_PASSWORD)));
+        user.setDisplayName(cursor.getString(cursor.getColumnIndexOrThrow(COL_DISPLAY_NAME)));
+        user.setPhotoPath(cursor.getString(cursor.getColumnIndexOrThrow(COL_PHOTO_PATH)));
+        user.setPoints(cursor.getInt(cursor.getColumnIndexOrThrow(COL_POINTS)));
+        return user;
+    }
+}

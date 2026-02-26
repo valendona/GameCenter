@@ -33,9 +33,9 @@ public class ScoresActivity extends AppCompatActivity {
         TextView tvUser = findViewById(R.id.tv_scores_user);
         tvUser.setText("Récords de: " + username);
 
+        // Obtener el mejor resultado de cada juego desde la base de datos
         List<Score> records = db.getBestScoresByUser(username);
 
-        // Buscar el récord de cada juego
         Score record2048   = null;
         Score recordMemory = null;
         Score recordSnake  = null;
@@ -66,13 +66,17 @@ public class ScoresActivity extends AppCompatActivity {
             findViewById(R.id.tv_record_snake_time)
         );
 
-        // Total = suma de los récords mostrados
+        // Total = suma de los récords de cada juego
         int total = 0;
         for (Score s : records) total += s.getScore();
         TextView tvTotal = findViewById(R.id.tv_total_points);
         tvTotal.setText(String.valueOf(total));
     }
 
+    /**
+     * Rellena las vistas de un juego con sus datos de récord.
+     * Si no hay partidas guardadas muestra "—" y "Sin partidas".
+     */
     private void fillRecord(Score score, TextView tvScore, TextView tvDate, TextView tvTime) {
         if (score == null) {
             tvScore.setText("—");

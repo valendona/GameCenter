@@ -5,14 +5,20 @@ import java.util.List;
 import java.util.Random;
 import java.util.Stack;
 
+/**
+ * Lógica del juego 2048 (modelo puro, sin UI).
+ * Gestiona el tablero 4×4, la puntuación, el historial de deshacer y
+ * el registro de movimientos (TileMove / MoveResult) que usa GameBoardView
+ * para animar cada deslizamiento.
+ */
 public class Board2048 {
 
     public static final int SIZE = 4;
 
-    /** Describe el movimiento de un tile: origen → destino, si hubo fusión */
+    /** Describe el movimiento de un tile: origen → destino y si hubo fusión. */
     public static class TileMove {
         public final int fromR, fromC, toR, toC, value;
-        public final boolean merged; // true si este tile se fusionó en destino
+        public final boolean merged; // true si este tile se fusionó en el destino
         TileMove(int fromR, int fromC, int toR, int toC, int value, boolean merged) {
             this.fromR=fromR; this.fromC=fromC;
             this.toR=toR;     this.toC=toC;
@@ -20,20 +26,22 @@ public class Board2048 {
         }
     }
 
-    /** Resultado de un movimiento: lista de desplazamientos + posición del tile nuevo */
+    /** Resultado de un movimiento: lista de desplazamientos + posición del tile nuevo. */
     public static class MoveResult {
         public final List<TileMove> moves = new ArrayList<>();
-        public int newTileR = -1, newTileC = -1; // tile aleatorio que apareció
+        public int newTileR = -1, newTileC = -1; // posición del tile aleatorio añadido
     }
+
+    // Pilas para implementar el deshacer: guardan una copia del grid y la puntuación
+    private final Stack<int[][]> undoGrid  = new Stack<>();
+    private final Stack<Integer>  undoScore = new Stack<>();
+    private final Random random = new Random();
+    private MoveResult lastMoveResult;
 
     private int[][] grid;
     private int score;
     private boolean gameOver;
     private boolean won;
-    private final Stack<int[][]> undoGrid  = new Stack<>();
-    private final Stack<Integer>  undoScore = new Stack<>();
-    private final Random random = new Random();
-    private MoveResult lastMoveResult;
 
     public Board2048() {
         grid = new int[SIZE][SIZE];
@@ -68,6 +76,11 @@ public class Board2048 {
         return copy;
     }
 
+    /**
+     * Ejecuta un movimiento en la dirección indicada (0=arriba, 1=abajo, 2=izq, 3=der).
+     * Guarda el estado actual en la pila de deshacer antes de mover.
+     * @return true si al menos un tile se desplazó o fusionó.
+     */
     public boolean move(int direction) {
         undoGrid.push(copyGrid());
         undoScore.push(score);
@@ -91,6 +104,10 @@ public class Board2048 {
         return moved;
     }
 
+    /**
+     * Deshace el último movimiento restaurando el grid y la puntuación previos.
+     * @return false si no hay movimientos que deshacer.
+     */
     public boolean undo() {
         if (undoGrid.isEmpty()) return false;
         grid = undoGrid.pop();
@@ -154,13 +171,15 @@ public class Board2048 {
     }
 
     /**
-     * Procesa una fila/columna (ya orientada para ir "hacia la izquierda")
-     * y registra los movimientos en result.
+     * Procesa una fila/columna orientada siempre "hacia la izquierda":
+     * comprime los valores no nulos, fusiona los iguales adyacentes y registra
+     * cada movimiento en MoveResult para que GameBoardView lo anime.
      *
-     * @param line     array de 4 valores (modifica in-place)
-     * @param isCol    true si es una columna (para calcular r/c correctamente)
-     * @param reversed true si la línea estaba invertida (para calcular posición real)
-     * @param fixedIdx el índice fijo (r para filas, c para columnas)
+     * @param line      array de 4 valores (se modifica in-place)
+     * @param result    objeto donde se registran los movimientos
+     * @param fixedIdx  índice fijo de la fila o columna en el grid original
+     * @param isCol     true si se está procesando una columna (intercambia r y c)
+     * @param reversed  true si la línea fue invertida antes de pasarla (moveRight/Down)
      */
     private void processRow(int[] line, MoveResult result, int fixedIdx,
                              boolean isCol, boolean reversed) {
@@ -205,6 +224,7 @@ public class Board2048 {
         System.arraycopy(result_line, 0, line, 0, SIZE);
     }
 
+    /** Añade un TileMove al resultado traduciendo índices de línea a coordenadas reales del grid. */
     private void addTileMove(MoveResult result, int srcIdx, int fixedIdx,
                               int dstIdx, boolean isCol, boolean reversed, int val, boolean merged) {
         int N = SIZE - 1;
@@ -214,6 +234,20 @@ public class Board2048 {
         if (isCol) { fromR = realSrc; fromC = fixedIdx; toR = realDst; toC = fixedIdx; }
         else       { fromR = fixedIdx; fromC = realSrc; toR = fixedIdx; toC = realDst; }
         result.moves.add(new TileMove(fromR, fromC, toR, toC, val, merged));
+    }
+
+    /** Comprueba si el juego ha terminado: no hay celdas vacías ni fusiones posibles. */
+    private void checkGameState() {
+        for (int r = 0; r < SIZE; r++)
+            for (int c = 0; c < SIZE; c++)
+                if (grid[r][c] == 0) return;
+        for (int r = 0; r < SIZE; r++) {
+            for (int c = 0; c < SIZE; c++) {
+                if (c + 1 < SIZE && grid[r][c] == grid[r][c+1]) return;
+                if (r + 1 < SIZE && grid[r][c] == grid[r+1][c]) return;
+            }
+        }
+        gameOver = true;
     }
 
     private int[] compress(int[] arr) {
@@ -243,19 +277,6 @@ public class Board2048 {
     private boolean equals(int[] a, int[] b) {
         for (int i = 0; i < SIZE; i++) if (a[i] != b[i]) return false;
         return true;
-    }
-
-    private void checkGameState() {
-        for (int r = 0; r < SIZE; r++)
-            for (int c = 0; c < SIZE; c++)
-                if (grid[r][c] == 0) return;
-        for (int r = 0; r < SIZE; r++) {
-            for (int c = 0; c < SIZE; c++) {
-                if (c + 1 < SIZE && grid[r][c] == grid[r][c+1]) return;
-                if (r + 1 < SIZE && grid[r][c] == grid[r+1][c]) return;
-            }
-        }
-        gameOver = true;
     }
 }
 

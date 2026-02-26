@@ -29,17 +29,14 @@ public class GameBoardView extends View {
     private GestureDetector gestureDetector;
     private static final int PAD = 14;
 
-    // ---- Animación de deslizamiento ----
     private List<Board2048.TileMove> slideMoves = new ArrayList<>();
-    private float slideT = 1f;          // 0→1
+    private float slideT = 1f;
     private ValueAnimator slideAnim;
 
-    // ---- Animación pop (nuevo tile + fusionados) ----
-    // Almacenamos las posiciones destino de los fusionados + el tile nuevo
-    private int   popR1 = -1, popC1 = -1; // tile fusionado (si hay)
-    private int   newR  = -1, newC  = -1; // tile nuevo aleatorio
-    private float popT  = 1f;              // 0→1.15→1
-    private float newT  = 1f;              // 0→1.15→1
+    private int   popR1 = -1, popC1 = -1;
+    private int   newR  = -1, newC  = -1;
+    private float popT  = 1f;
+    private float newT  = 1f;
     private ValueAnimator popAnim, newAnim;
 
     private static final Map<Integer, Integer> TILE_COLORS = new HashMap<>();
@@ -88,27 +85,21 @@ public class GameBoardView extends View {
 
     public void setBoard(Board2048 board) { this.board = board; invalidate(); }
     public void setMoveListener(MoveListener l) { this.moveListener = l; }
+    public void snapshotBeforeMove() {}
 
-    // snapshotBeforeMove ya no hace falta — la info viene de MoveResult
-    public void snapshotBeforeMove() { /* no-op, dejado por compatibilidad */ }
-
-    /** Animar usando el MoveResult exacto que devuelve Board2048 */
     public void animateMove(int ignoredDirection) {
         if (board == null) { invalidate(); return; }
         Board2048.MoveResult mr = board.getLastMove();
         if (mr == null) { invalidate(); return; }
 
-        // Separar tiles que se deslizan de tiles fusionados para el pop
         slideMoves = new ArrayList<>(mr.moves);
         popR1 = -1; popC1 = -1;
         newR  = mr.newTileR; newC = mr.newTileC;
 
-        // Buscar el primer tile fusionado para el pop
         for (Board2048.TileMove tm : mr.moves) {
             if (tm.merged) { popR1 = tm.toR; popC1 = tm.toC; break; }
         }
 
-        // --- Fase 1: deslizamiento rápido (80ms) ---
         if (slideAnim != null) slideAnim.cancel();
         slideAnim = ValueAnimator.ofFloat(0f, 1f);
         slideAnim.setDuration(80);
@@ -125,7 +116,6 @@ public class GameBoardView extends View {
     }
 
     private void startPopAndNewAnim(int pr, int pc, int nr, int nc) {
-        // Pop del tile fusionado (si hay)
         if (pr >= 0) {
             if (popAnim != null) popAnim.cancel();
             final int fpr = pr, fpc = pc;
@@ -141,8 +131,6 @@ public class GameBoardView extends View {
             popT = 0.8f; popR1 = fpr; popC1 = fpc;
             popAnim.start();
         }
-
-        // Pop del tile nuevo (si hay)
         if (nr >= 0) {
             if (newAnim != null) newAnim.cancel();
             newR = nr; newC = nc;
@@ -162,10 +150,6 @@ public class GameBoardView extends View {
         }
     }
 
-    private float cs() {
-        int s = Math.min(getWidth(), getHeight());
-        return (s - PAD * (Board2048.SIZE + 1)) / (float) Board2048.SIZE;
-    }
     private float tx(int col, float cs) { return PAD + col * (cs + PAD); }
     private float ty(int row, float cs) { return PAD + row * (cs + PAD); }
 
@@ -182,12 +166,10 @@ public class GameBoardView extends View {
         int size = Math.min(getWidth(), getHeight());
         float cs = (size - PAD * (Board2048.SIZE + 1)) / (float) Board2048.SIZE;
 
-        // Fondo
         paint.setColor(Color.parseColor("#BBADA0"));
         rect.set(0, 0, size, size);
         canvas.drawRoundRect(rect, 16, 16, paint);
 
-        // Celdas vacías
         paint.setColor(Color.parseColor("#CDC1B4"));
         for (int r = 0; r < Board2048.SIZE; r++)
             for (int c = 0; c < Board2048.SIZE; c++) {
@@ -196,17 +178,12 @@ public class GameBoardView extends View {
             }
 
         if (slideT < 1f && !slideMoves.isEmpty()) {
-            // === FASE DESLIZAMIENTO: dibujar tiles en posición interpolada ===
-            // Para cada tile en movimiento, dibujar en posición interpolada
-            // Para fusiones, el segundo tile (merged=true) va al mismo destino que el primero
             for (Board2048.TileMove tm : slideMoves) {
                 float x = tx(tm.fromC, cs) + (tx(tm.toC, cs) - tx(tm.fromC, cs)) * slideT;
                 float y = ty(tm.fromR, cs) + (ty(tm.toR, cs) - ty(tm.fromR, cs)) * slideT;
-                // El tile fusionado (merged=true) muestra el valor original mientras se desplaza
                 drawTile(canvas, tm.value, x, y, cs, 1f);
             }
         } else {
-            // === ESTADO FINAL: grid normal + pops ===
             int[][] grid = board.getGrid();
             for (int r = 0; r < Board2048.SIZE; r++) {
                 for (int c = 0; c < Board2048.SIZE; c++) {

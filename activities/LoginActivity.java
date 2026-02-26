@@ -49,6 +49,7 @@ public class LoginActivity extends AppCompatActivity {
 
         User user = db.getUser(username, password);
         if (user != null) {
+            // Guardar el usuario en sesión para que otras pantallas lo recuperen
             SharedPreferences.Editor editor = getSharedPreferences("session", MODE_PRIVATE).edit();
             editor.putString("username", user.getUsername());
             editor.putString("display_name", user.getDisplayName());
@@ -62,7 +63,6 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void showRegisterDialog() {
-        // Usar tema oscuro para el diálogo completo (título + botones + fondo)
         AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.DarkAlertDialog);
         builder.setTitle("Registrar nuevo usuario");
 
@@ -77,6 +77,7 @@ public class LoginActivity extends AppCompatActivity {
         builder.setPositiveButton("Registrar", null);
         builder.setNegativeButton("Cancelar", null);
 
+        // Validar y registrar solo cuando se pulsa el botón positivo
         AlertDialog d = builder.create();
         d.setOnShowListener(dlg -> {
             d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -89,15 +90,17 @@ public class LoginActivity extends AppCompatActivity {
                     Toast.makeText(this, "Completa todos los campos", Toast.LENGTH_SHORT).show();
                     return;
                 }
+                // La contraseña mínima es 4 caracteres
                 if (p.length() < 4) {
                     Toast.makeText(this, "La contraseña debe tener al menos 4 caracteres", Toast.LENGTH_SHORT).show();
                     return;
                 }
+                // Las dos contraseñas deben coincidir
                 if (!p.equals(c)) {
                     Toast.makeText(this, "Las contraseñas no coinciden", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                boolean success = db.insertUser(u, p, n, "Novato");
+                boolean success = db.insertUser(u, p, n);
                 if (success) {
                     Toast.makeText(this, "Usuario registrado. Ya puedes iniciar sesión!", Toast.LENGTH_SHORT).show();
                     d.dismiss();
@@ -109,4 +112,3 @@ public class LoginActivity extends AppCompatActivity {
         d.show();
     }
 }
-

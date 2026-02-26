@@ -27,6 +27,7 @@ public class MainMenuActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main_menu);
 
         db = DatabaseHelper.getInstance(this);
+        // Recuperar el usuario de la sesión activa
         SharedPreferences prefs = getSharedPreferences("session", MODE_PRIVATE);
         currentUsername = prefs.getString("username", "");
 
@@ -65,7 +66,7 @@ public class MainMenuActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Refrescar datos al volver desde Perfil
+        // Refrescar nombre, rango y foto al volver desde Perfil u otras pantallas
         User user = db.getUserByUsername(currentUsername);
         if (user != null) {
             TextView tvName   = findViewById(R.id.tv_display_name);
@@ -88,12 +89,14 @@ public class MainMenuActivity extends AppCompatActivity {
         }
     }
 
+    /** Suma los récords de cada juego para obtener los puntos totales del usuario. */
     private int calcRecordTotal() {
         int total = 0;
         for (Score s : db.getBestScoresByUser(currentUsername)) total += s.getScore();
         return total;
     }
 
+    /** Borra la sesión y vuelve a la pantalla de login. */
     private void logout() {
         getSharedPreferences("session", MODE_PRIVATE).edit().clear().apply();
         startActivity(new Intent(this, LoginActivity.class));

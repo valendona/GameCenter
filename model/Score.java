@@ -1,5 +1,10 @@
 package com.example.juegomacia.model;
 
+/**
+ * Modelo de una puntuación guardada en la base de datos.
+ * Almacena el juego, el usuario, los puntos obtenidos,
+ * la duración de la partida y la fecha en que se jugó.
+ */
 public class Score {
     private int id;
     private String username;
@@ -9,14 +14,6 @@ public class Score {
     private String createdAt;
 
     public Score() {}
-
-    public Score(String username, String gameName, int score, int durationSeconds, String createdAt) {
-        this.username = username;
-        this.gameName = gameName;
-        this.score = score;
-        this.durationSeconds = durationSeconds;
-        this.createdAt = createdAt;
-    }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
@@ -31,4 +28,3 @@ public class Score {
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 }
-

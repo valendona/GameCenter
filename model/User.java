@@ -1,23 +1,19 @@
 package com.example.juegomacia.model;
 
+/**
+ * Modelo de usuario del Game Center.
+ * Almacena las credenciales, el nombre visible, el estado,
+ * la ruta de la foto de perfil y los puntos totales acumulados.
+ */
 public class User {
     private int id;
     private String username;
     private String password;
     private String displayName;
-    private String status;
     private String photoPath;
     private int points;
 
     public User() {}
-
-    public User(String username, String password, String displayName, String status) {
-        this.username = username;
-        this.password = password;
-        this.displayName = displayName;
-        this.status = status;
-        this.points = 0;
-    }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
@@ -27,11 +23,8 @@ public class User {
     public void setPassword(String password) { this.password = password; }
     public String getDisplayName() { return displayName; }
     public void setDisplayName(String displayName) { this.displayName = displayName; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
     public String getPhotoPath() { return photoPath; }
     public void setPhotoPath(String photoPath) { this.photoPath = photoPath; }
     public int getPoints() { return points; }
     public void setPoints(int points) { this.points = points; }
 }
-

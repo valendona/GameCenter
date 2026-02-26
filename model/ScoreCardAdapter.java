@@ -14,8 +14,14 @@ import com.example.juegomacia.R;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Adapter para mostrar puntuaciones en un RecyclerView con CardView.
+ * Cada tarjeta muestra usuario, juego, puntos, fecha y duración.
+ * Soporta clic en tarjeta y eliminación por posición.
+ */
 public class ScoreCardAdapter extends RecyclerView.Adapter<ScoreCardAdapter.ScoreViewHolder> {
 
+    /** Interfaz para notificar al Activity cuando se pulsa una tarjeta. */
     public interface OnScoreClickListener {
         void onScoreClick(Score score);
     }
@@ -33,15 +39,18 @@ public class ScoreCardAdapter extends RecyclerView.Adapter<ScoreCardAdapter.Scor
         this.listener = listener;
     }
 
+    /** Reemplaza la lista completa y refresca el RecyclerView. */
     public void updateData(List<Score> newScores) {
         this.scores = newScores;
         notifyDataSetChanged();
     }
 
+    /** Devuelve la puntuación en una posición concreta (usado para swipe-to-delete). */
     public Score getScoreAt(int position) {
         return scores.get(position);
     }
 
+    /** Elimina el elemento en la posición dada y notifica al RecyclerView. */
     public void removeAt(int position) {
         scores.remove(position);
         notifyItemRemoved(position);
@@ -89,6 +98,3 @@ public class ScoreCardAdapter extends RecyclerView.Adapter<ScoreCardAdapter.Scor
         }
     }
 }
-
-
-

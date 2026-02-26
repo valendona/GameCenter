@@ -26,10 +26,11 @@ public class ProfileActivity extends AppCompatActivity {
     private DatabaseHelper db;
     private ImageView ivPhoto;
 
+    // Launcher para seleccionar imagen de la galería
     private final ActivityResultLauncher<String> pickImage =
         registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
             if (uri != null) {
-                // Persistir permiso de lectura
+                // Persistir permiso para seguir leyendo la imagen tras reiniciar la app
                 getContentResolver().takePersistableUriPermission(
                     uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 ivPhoto.setImageURI(uri);
@@ -129,7 +130,12 @@ public class ProfileActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Recalcula y muestra el rango actual del usuario, sus puntos totales
+     * y cuántos puntos le faltan para alcanzar el siguiente rango.
+     */
     private void refreshRank(TextView tvRank, TextView tvRankPoints, TextView tvRankNext) {
+        // Sumar los récords de cada juego para obtener la puntuación total
         int total = 0;
         for (Score s : db.getBestScoresByUser(currentUsername)) total += s.getScore();
 
@@ -139,7 +145,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         // Mostrar cuántos puntos faltan para el siguiente rango
         int[] thresholds = {200, 800, 2000, 5000, 10000, 20000};
-        String[] names   = {"🌱 Principiante", "⚔️ Novato", "🥉 Amateur", "🥈 Avanzado", "🥇 Experto", "💎 Maestro", "👑 Leyenda"};
+        String[] names   = {"⚔️ Novato", "🥉 Amateur", "🥈 Avanzado", "🥇 Experto", "💎 Maestro", "👑 Leyenda"};
         String next = "";
         for (int i = 0; i < thresholds.length; i++) {
             if (total < thresholds[i]) {
@@ -156,4 +162,3 @@ public class ProfileActivity extends AppCompatActivity {
         return true;
     }
 }
-

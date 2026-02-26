@@ -17,7 +17,7 @@ import com.example.juegomacia.database.DatabaseHelper;
 
 public class SettingsActivity extends AppCompatActivity {
 
-    private static final String PREFS = "settings";
+    private static final String PREFS = "settings"; // nombre del fichero de preferencias
 
     private SharedPreferences prefs;
     private String currentUsername;
@@ -54,18 +54,19 @@ public class SettingsActivity extends AppCompatActivity {
             tvVersion.setText("1.0");
         }
 
-        // Cargar valores guardados
+        // Cargar los valores guardados previamente (o los valores por defecto)
         switchSound.setChecked(prefs.getBoolean("sound", true));
         switchMusic.setChecked(prefs.getBoolean("music", false));
         switchVibration.setChecked(prefs.getBoolean("vibration", true));
         switchTimer.setChecked(prefs.getBoolean("show_timer", true));
 
-        int speed = prefs.getInt("snake_speed", 1); // 0=lento,1=normal,2=rápido
+        // 0 = lento, 1 = normal, 2 = rápido
+        int speed = prefs.getInt("snake_speed", 1);
         if (speed == 0) rgSpeed.check(R.id.rb_speed_slow);
         else if (speed == 2) rgSpeed.check(R.id.rb_speed_fast);
         else rgSpeed.check(R.id.rb_speed_normal);
 
-        // Guardar cambios automáticamente al tocar
+        // Cada switch persiste su valor inmediatamente al cambiar
         switchSound.setOnCheckedChangeListener((b, checked) ->
                 prefs.edit().putBoolean("sound", checked).apply());
 
@@ -94,7 +95,7 @@ public class SettingsActivity extends AppCompatActivity {
                 .setPositiveButton("Borrar todo", (d, w) -> {
                     DatabaseHelper db = DatabaseHelper.getInstance(this);
                     db.deleteAllScoresByUser(currentUsername);
-                    db.recalcUserPoints(currentUsername);
+                    db.recalcUserPoints(currentUsername); // actualiza la suma de récords
                     Toast.makeText(this, "Puntuaciones borradas", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Cancelar", null)
@@ -117,4 +118,3 @@ public class SettingsActivity extends AppCompatActivity {
         return true;
     }
 }
-

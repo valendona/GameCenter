@@ -32,6 +32,7 @@ public class Game2048Activity extends AppCompatActivity {
     private String currentUsername;
     private boolean gameSaved = false;
 
+    // Runnable que incrementa el contador cada segundo y actualiza el TextView del timer
     private final Runnable timerRunnable = new Runnable() {
         @Override
         public void run() {
@@ -116,7 +117,7 @@ public class Game2048Activity extends AppCompatActivity {
         tvScore.setText("Puntos: 0");
         elapsedSeconds = 0;
         tvTimer.setText("⏱ 00:00");
-        gameSaved = false;
+        gameSaved = false; // resetear flag para permitir guardar la nueva partida
         timerRunning = false;
         timerHandler.removeCallbacks(timerRunnable);
         timerScheduled = false;
@@ -125,6 +126,7 @@ public class Game2048Activity extends AppCompatActivity {
         timerHandler.postDelayed(timerRunnable, 1000);
     }
 
+    /** Pausa el timer y muestra diálogo al alcanzar la ficha 2048. */
     private void showWinDialog() {
         timerRunning = false;
         new AlertDialog.Builder(this)
@@ -135,6 +137,7 @@ public class Game2048Activity extends AppCompatActivity {
             .show();
     }
 
+    /** Pausa el timer y muestra diálogo cuando no quedan movimientos posibles. */
     private void showGameOverDialog() {
         timerRunning = false;
         new AlertDialog.Builder(this)
@@ -145,6 +148,11 @@ public class Game2048Activity extends AppCompatActivity {
             .show();
     }
 
+    /**
+     * Guarda la puntuación en la base de datos y cierra la actividad.
+     * El flag gameSaved evita guardar dos veces si el usuario llama a este método
+     * desde varios diálogos.
+     */
     private void saveAndExit() {
         if (gameSaved) { finish(); return; }
         gameSaved = true;
@@ -180,7 +188,3 @@ public class Game2048Activity extends AppCompatActivity {
         timerHandler.removeCallbacks(timerRunnable);
     }
 }
-
-
-
-

@@ -25,7 +25,7 @@ import java.util.Locale;
 
 public class MemoryGameActivity extends AppCompatActivity {
 
-    // Símbolos suficientes para 8×8 (32 pares)
+    // Pool de símbolos: suficientes para la dificultad máxima (8×8 = 32 pares)
     private static final String[] ALL_SYMBOLS = {
         "🍎","🍌","🍇","🍓","🍒","🍋","🍊","🍑",
         "🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼",
@@ -33,7 +33,7 @@ public class MemoryGameActivity extends AppCompatActivity {
         "🚀","🛸","🌍","🌙","⭐","🔥","💎","🏆"
     };
 
-    // Dificultades: cols×cols, pares, multiplicador de puntuación
+    // Configuración por dificultad: columnas, pares totales y multiplicador de puntos
     private static final int[] COLS_BY_DIFF   = {4, 6, 8};
     private static final int[] PAIRS_BY_DIFF  = {8, 18, 32};
     private static final int[] SCORE_MULT     = {1, 2, 4};   // ×1, ×2, ×4
@@ -57,6 +57,7 @@ public class MemoryGameActivity extends AppCompatActivity {
     private DatabaseHelper db;
     private String currentUsername;
 
+    // Runnable del temporizador: tick cada segundo, igual que en Game2048Activity
     private final Runnable timerRunnable = new Runnable() {
         @Override public void run() {
             timerScheduled = false;
@@ -113,14 +114,14 @@ public class MemoryGameActivity extends AppCompatActivity {
         // Configurar columnas y tamaño de celda dinámico
         rv.setLayoutManager(new GridLayoutManager(this, cols));
 
-        // Tamaño de carta: ancho pantalla entre columnas, con margen, máximo según dificultad
+        // Calcular el tamaño de carta en píxeles para que quepan todas en pantalla
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         int screenPx  = dm.widthPixels;
-        int totalPad  = (int)(16 * dm.density);   // padding total del RecyclerView
-        int gapPx     = (int)(4  * dm.density);   // hueco entre cartas
+        int totalPad  = (int)(16 * dm.density);  // padding lateral del RecyclerView
+        int gapPx     = (int)(4  * dm.density);  // espacio entre cartas
         int available = screenPx - totalPad - gapPx * cols;
         int cardPx    = available / cols;
-        // Limitar tamaño máximo por dificultad para que quepan en pantalla
+        // Limitar tamaño máximo por dificultad para que quepan verticalmente
         int maxDp = cols <= 4 ? 80 : (cols <= 6 ? 60 : 44);
         int maxPx = (int)(maxDp * dm.density);
         cardPx = Math.min(cardPx, maxPx);
@@ -153,14 +154,16 @@ public class MemoryGameActivity extends AppCompatActivity {
         adapter.notifyItemChanged(position);
 
         if (firstFlipped == -1) {
+            // Primera carta del par: guardar posición y esperar la segunda
             firstFlipped = position;
         } else {
+            // Segunda carta: comparar con la primera tras un breve delay
             int first = firstFlipped;
             int second = position;
             firstFlipped = -1;
             attempts++;
             tvAttempts.setText("Intentos: " + attempts);
-            canFlip = false;
+            canFlip = false; // bloquear mientras se comprueba el par
             handler.postDelayed(() -> { checkMatch(first, second); canFlip = true; }, 900);
         }
     }
@@ -170,16 +173,19 @@ public class MemoryGameActivity extends AppCompatActivity {
         MemoryCard c1 = cards.get(pos1);
         MemoryCard c2 = cards.get(pos2);
         if (c1.getSymbol().equals(c2.getSymbol())) {
+            // Par encontrado: marcar como emparejadas
             c1.setMatched(true); c2.setMatched(true);
             matchesFound++;
             adapter.notifyItemChanged(pos1);
             adapter.notifyItemChanged(pos2);
             if (matchesFound == totalPairs) {
+                // Todos los pares encontrados: detener timer y mostrar resultado
                 timerRunning = false;
                 handler.removeCallbacks(timerRunnable);
                 showWinDialog();
             }
         } else {
+            // No coinciden: voltear de nuevo boca abajo
             c1.setFlipped(false); c2.setFlipped(false);
             adapter.notifyItemChanged(pos1);
             adapter.notifyItemChanged(pos2);
@@ -188,7 +194,7 @@ public class MemoryGameActivity extends AppCompatActivity {
 
     private void showWinDialog() {
         if (isFinishing() || isDestroyed()) return;
-        // Puntuación base × multiplicador de dificultad, reducida por intentos y tiempo
+        // Fórmula: (pares × 100 − intentos×5 − tiempo/2) × multiplicador de dificultad
         int baseScore = totalPairs * 100;
         int penalty = attempts * 5 + elapsedSeconds / 2;
         int score = Math.max(0, (baseScore - penalty) * SCORE_MULT[currentDiff]);
@@ -229,5 +235,4 @@ public class MemoryGameActivity extends AppCompatActivity {
         handler.removeCallbacks(timerRunnable);
     }
 }
-
 

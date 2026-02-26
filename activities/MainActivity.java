@@ -14,11 +14,11 @@ import com.example.juegomacia.R;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final int SPLASH_DURATION = 2500;
+    private static final int SPLASH_DURATION = 2500; // duración del splash en ms
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Quitar el tema Splash (fondo oscuro) y poner el normal antes de inflar el layout
+        // Cambiar al tema normal antes de inflar para eliminar el fondo de splash
         setTheme(R.style.Theme_JuegoMacia_NoActionBar);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         super.onCreate(savedInstanceState);
@@ -28,6 +28,7 @@ public class MainActivity extends AppCompatActivity {
         TextView title = findViewById(R.id.splash_title);
         TextView subtitle = findViewById(R.id.splash_subtitle);
 
+        // Animación de aparición gradual del logo y textos
         AlphaAnimation fadeIn = new AlphaAnimation(0f, 1f);
         fadeIn.setDuration(1200);
         fadeIn.setFillAfter(true);
@@ -35,6 +36,7 @@ public class MainActivity extends AppCompatActivity {
         title.startAnimation(fadeIn);
         subtitle.startAnimation(fadeIn);
 
+        // Navegar tras el splash: si hay sesión guardada va al menú, si no al login
         new Handler().postDelayed(() -> {
             SharedPreferences prefs = getSharedPreferences("session", MODE_PRIVATE);
             String activeUser = prefs.getString("username", null);

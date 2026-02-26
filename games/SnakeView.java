@@ -33,49 +33,45 @@ public class SnakeView extends View {
 
     private static final int COLS       = 16;
     private static final int ROWS       = 24;
-    private static final int TICK_START = 350;  // ms inicial (lento)
-    private static final int TICK_MIN   = 110;  // ms mínimo (rápido)
-    private static final int SPEED_STEP = 3;    // manzanas por cada aceleración
-    private static final int SPEED_DEC  = 18;   // ms que se resta por escalón
+    private static final int TICK_START = 350;
+    private static final int TICK_MIN   = 110;
+    private static final int SPEED_STEP = 3;
+    private static final int SPEED_DEC  = 18;
 
-    // Colores pastel
-    private static final int COLOR_BG          = Color.parseColor("#1E1E2E");
-    private static final int COLOR_BOARD        = Color.parseColor("#252535");
-    private static final int COLOR_GRID         = Color.parseColor("#2E2E42");
-    private static final int COLOR_BORDER       = Color.parseColor("#A78BCA");
-    private static final int COLOR_HEAD_TOP     = Color.parseColor("#A8E6A3");
-    private static final int COLOR_HEAD_BOT     = Color.parseColor("#6DC96A");
-    private static final int COLOR_BODY_TOP     = Color.parseColor("#B8E8B5");
-    private static final int COLOR_BODY_BOT     = Color.parseColor("#7DC97A");
-    private static final int COLOR_FOOD         = Color.parseColor("#F4A9A8");
-    private static final int COLOR_FOOD_SHINE   = Color.parseColor("#F9D0CF");
+    private static final int COLOR_BG        = Color.parseColor("#1E1E2E");
+    private static final int COLOR_BOARD      = Color.parseColor("#252535");
+    private static final int COLOR_GRID       = Color.parseColor("#2E2E42");
+    private static final int COLOR_BORDER     = Color.parseColor("#A78BCA");
+    private static final int COLOR_HEAD_TOP   = Color.parseColor("#A8E6A3");
+    private static final int COLOR_HEAD_BOT   = Color.parseColor("#6DC96A");
+    private static final int COLOR_BODY_TOP   = Color.parseColor("#B8E8B5");
+    private static final int COLOR_BODY_BOT   = Color.parseColor("#7DC97A");
+    private static final int COLOR_FOOD       = Color.parseColor("#F4A9A8");
+    private static final int COLOR_FOOD_SHINE = Color.parseColor("#F9D0CF");
 
     private final Paint paintBg     = new Paint();
     private final Paint paintBoard  = new Paint();
     private final Paint paintGrid   = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintBorder = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintHead   = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint paintBody   = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintFood   = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintEye    = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    // Cola de puntos de la serpiente: head=primero
     private final Deque<int[]> snake = new ArrayDeque<>();
     private int[] food = new int[2];
-    private int direction    = RIGHT;
+    private int direction     = RIGHT;
     private int nextDirection = RIGHT;
-    private int score        = 0;
-    private boolean running  = false;
-    private boolean gameOver = false;
+    private int score         = 0;
+    private boolean running   = false;
+    private boolean gameOver  = false;
 
     private float cellSize, offsetX, offsetY;
     private float deathFlashAlpha = 0f;
-    private int   currentTickMs   = TICK_START;  // velocidad actual
+    private int   currentTickMs   = TICK_START;
     private final Random random = new Random();
     private final GestureDetector gestureDetector;
     private GameCallback callback;
 
-    // RectF reutilizable para evitar allocations en onDraw
     private final RectF rectF = new RectF();
 
     private final Runnable gameLoop = new Runnable() {
@@ -100,20 +96,15 @@ public class SnakeView extends View {
 
     private void initPaints() {
         paintBg.setColor(COLOR_BG);
-
         paintBoard.setColor(COLOR_BOARD);
-
         paintGrid.setColor(COLOR_GRID);
         paintGrid.setStyle(Paint.Style.STROKE);
         paintGrid.setStrokeWidth(0.8f);
-
         paintBorder.setColor(COLOR_BORDER);
         paintBorder.setStyle(Paint.Style.STROKE);
         paintBorder.setStrokeWidth(3f);
-
         paintFood.setColor(COLOR_FOOD);
         paintFood.setAntiAlias(true);
-
         paintEye.setColor(Color.BLACK);
         paintEye.setAntiAlias(true);
     }
@@ -121,11 +112,8 @@ public class SnakeView extends View {
     private GestureDetector buildGestureDetector(Context context) {
         return new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
             private static final int SWIPE_MIN = 50;
-
             @Override public boolean onDown(MotionEvent e) { return true; }
-
-            @Override
-            public boolean onFling(MotionEvent e1, MotionEvent e2, float vX, float vY) {
+            @Override public boolean onFling(MotionEvent e1, MotionEvent e2, float vX, float vY) {
                 if (e1 == null || e2 == null) return false;
                 float dx = e2.getX() - e1.getX();
                 float dy = e2.getY() - e1.getY();
@@ -152,7 +140,7 @@ public class SnakeView extends View {
         spawnFood();
         running = true;
         removeCallbacks(gameLoop);
-        postDelayed(gameLoop, currentTickMs);  // primer tick con el delay correcto
+        postDelayed(gameLoop, currentTickMs);
         invalidate();
     }
 
@@ -161,7 +149,7 @@ public class SnakeView extends View {
         if (!gameOver) {
             running = true;
             removeCallbacks(gameLoop);
-            postDelayed(gameLoop, currentTickMs);  // reanudar también con delay
+            postDelayed(gameLoop, currentTickMs);
         }
     }
 
@@ -197,7 +185,6 @@ public class SnakeView extends View {
         snake.addFirst(new int[]{newR, newC});
         if (newR == food[0] && newC == food[1]) {
             score += 10;
-            // Acelerar cada SPEED_STEP manzanas
             int apples = score / 10;
             if (apples % SPEED_STEP == 0) {
                 currentTickMs = Math.max(TICK_MIN, currentTickMs - SPEED_DEC);
@@ -213,14 +200,10 @@ public class SnakeView extends View {
     private void endGame() {
         running = false; gameOver = true;
         removeCallbacks(gameLoop);
-        // Animación: flash rojo que se desvanece
         ValueAnimator flash = ValueAnimator.ofFloat(0.55f, 0f);
         flash.setDuration(600);
         flash.setInterpolator(new DecelerateInterpolator());
-        flash.addUpdateListener(va -> {
-            deathFlashAlpha = (float) va.getAnimatedValue();
-            invalidate();
-        });
+        flash.addUpdateListener(va -> { deathFlashAlpha = (float) va.getAnimatedValue(); invalidate(); });
         flash.start();
         invalidate();
         if (callback != null) callback.onGameOver(score);
@@ -238,11 +221,9 @@ public class SnakeView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldW, int oldH) {
         super.onSizeChanged(w, h, oldW, oldH);
-        // Celda cuadrada: el tablero es COLS×ROWS, usar el tamaño mínimo que cabe
         cellSize = Math.min((float) w / COLS, (float) h / ROWS);
         offsetX = (w - cellSize * COLS) / 2f;
         offsetY = (h - cellSize * ROWS) / 2f;
-        // Reasignar gradientes ahora que tenemos cellSize
     }
 
     @Override
@@ -253,14 +234,11 @@ public class SnakeView extends View {
         float boardW = cellSize * COLS;
         float boardH = cellSize * ROWS;
 
-        // Fondo total
         canvas.drawRect(0, 0, getWidth(), getHeight(), paintBg);
 
-        // Tablero
         rectF.set(offsetX, offsetY, offsetX + boardW, offsetY + boardH);
         canvas.drawRect(rectF, paintBoard);
 
-        // Grid
         for (int i = 0; i <= COLS; i++) {
             float x = offsetX + i * cellSize;
             canvas.drawLine(x, offsetY, x, offsetY + boardH, paintGrid);
@@ -270,14 +248,11 @@ public class SnakeView extends View {
             canvas.drawLine(offsetX, y, offsetX + boardW, y, paintGrid);
         }
 
-        // Borde neón del tablero
         rectF.set(offsetX, offsetY, offsetX + boardW, offsetY + boardH);
         canvas.drawRect(rectF, paintBorder);
 
-        // Comida — forma de diamante (rombo)
         drawFood(canvas);
 
-        // Serpiente
         boolean isHead = true;
         int[] prevSeg = null;
         for (int[] seg : snake) {
@@ -286,7 +261,6 @@ public class SnakeView extends View {
             isHead = false;
         }
 
-        // Flash rojo de muerte
         if (deathFlashAlpha > 0f) {
             Paint flashPaint = new Paint();
             flashPaint.setColor(Color.RED);
@@ -300,7 +274,6 @@ public class SnakeView extends View {
         float cy = offsetY + food[0] * cellSize + cellSize / 2f;
         float r  = cellSize * 0.38f;
 
-        // Rombo rojo
         Path diamond = new Path();
         diamond.moveTo(cx, cy - r);
         diamond.lineTo(cx + r, cy);
@@ -312,7 +285,6 @@ public class SnakeView extends View {
         paintFood.setStyle(Paint.Style.FILL);
         canvas.drawPath(diamond, paintFood);
 
-        // Brillo
         paintFood.setColor(COLOR_FOOD_SHINE);
         float sr = r * 0.3f;
         canvas.drawCircle(cx - r * 0.2f, cy - r * 0.3f, sr, paintFood);
@@ -325,7 +297,6 @@ public class SnakeView extends View {
         float b = t + cellSize - 4;
         float radius = cellSize * 0.3f;
 
-        // Gradiente vertical por segmento
         int topColor = isHead ? COLOR_HEAD_TOP : COLOR_BODY_TOP;
         int botColor = isHead ? COLOR_HEAD_BOT : COLOR_BODY_BOT;
         paintHead.setShader(new LinearGradient(l, t, l, b, topColor, botColor, Shader.TileMode.CLAMP));
@@ -334,17 +305,13 @@ public class SnakeView extends View {
         rectF.set(l, t, r, b);
         canvas.drawRoundRect(rectF, radius, radius, paintHead);
 
-        // Borde neón en la cabeza
         if (isHead) {
             paintBorder.setColor(COLOR_HEAD_TOP);
             paintBorder.setStrokeWidth(1.5f);
             paintBorder.setStyle(Paint.Style.STROKE);
             canvas.drawRoundRect(rectF, radius, radius, paintBorder);
-            // Restaurar borde tablero
             paintBorder.setColor(COLOR_BORDER);
             paintBorder.setStrokeWidth(3f);
-
-            // Ojos
             drawEyes(canvas, seg, l, t, r, b);
         }
     }
@@ -366,7 +333,7 @@ public class SnakeView extends View {
                 ex1 = l + (r - l) * 0.3f; ey1 = t + inner;
                 ex2 = l + (r - l) * 0.7f; ey2 = t + inner;
                 break;
-            default: // DOWN
+            default:
                 ex1 = l + (r - l) * 0.3f; ey1 = b - inner;
                 ex2 = l + (r - l) * 0.7f; ey2 = b - inner;
                 break;
