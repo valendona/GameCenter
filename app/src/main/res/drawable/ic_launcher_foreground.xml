@@ -1,0 +1,60 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Texto "GC" como icono del Game Center -->
+
+    <!-- Letra G -->
+    <path
+        android:fillColor="#E94560"
+        android:pathData="M38,38
+            C28,38 22,45 22,54
+            C22,63 28,70 38,70
+            C46,70 52,65 52,65
+            L52,54 L40,54 L40,60 L46,60
+            C44,63 41,64 38,64
+            C31,64 28,59 28,54
+            C28,49 31,44 38,44
+            C42,44 45,46 47,49
+            L52,46
+            C49,41 44,38 38,38Z" />
+
+    <!-- Letra C -->
+    <path
+        android:fillColor="#E94560"
+        android:pathData="M72,38
+            C62,38 56,45 56,54
+            C56,63 62,70 72,70
+            C78,70 83,67 86,62
+            L80,59
+            C78,62 75,64 72,64
+            C65,64 62,59 62,54
+            C62,49 65,44 72,44
+            C75,44 78,46 80,49
+            L86,46
+            C83,41 78,38 72,38Z" />
+
+    <!-- Estrella decorativa arriba -->
+    <path
+        android:fillColor="#FFD700"
+        android:pathData="M54,18 L56,24 L62,24 L57,28 L59,34 L54,30 L49,34 L51,28 L46,24 L52,24Z" />
+
+    <!-- Punto decorativo abajo izquierda -->
+    <path
+        android:fillColor="#0F3460"
+        android:pathData="M30,80m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+
+    <!-- Punto decorativo abajo derecha -->
+    <path
+        android:fillColor="#0F3460"
+        android:pathData="M78,80m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+
+    <!-- Línea decorativa -->
+    <path
+        android:strokeColor="#E9456040"
+        android:strokeWidth="2"
+        android:pathData="M20,78 L88,78" />
+
+</vector>

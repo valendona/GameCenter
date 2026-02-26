@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#2D2B55"
+    android:fitsSystemWindows="true">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#3A3870"
+        android:padding="12dp"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Juego de Memoria"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_memory_timer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⏱ 00:00"
+                android:textColor="#9D9BC8"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_memory_attempts"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Intentos: 0"
+                android:textColor="#FFB347"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tv_memory_difficulty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="#FF7F7F"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_memory_restart"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reiniciar"
+            android:backgroundTint="#FF7F7F"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="14dp" />
+
+    </LinearLayout>
+
+    <!-- Selector de dificultad -->
+    <LinearLayout
+        android:id="@+id/layout_difficulty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#3A3870"
+        android:padding="10dp"
+        android:gravity="center">
+
+        <Button
+            android:id="@+id/btn_easy"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="4dp"
+            android:text="Fácil"
+            android:textSize="13sp"
+            android:backgroundTint="#7FFFD4" />
+
+        <Button
+            android:id="@+id/btn_medium"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="4dp"
+            android:text="Medio"
+            android:textSize="13sp"
+            android:backgroundTint="#FFB347" />
+
+        <Button
+            android:id="@+id/btn_hard"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="4dp"
+            android:text="Difícil"
+            android:textSize="13sp"
+            android:backgroundTint="#FF7F7F" />
+
+    </LinearLayout>
+
+    <!-- Card Grid centrado -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_memory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:padding="6dp"
+            android:clipToPadding="false" />
+
+    </FrameLayout>
+
+</LinearLayout>
+

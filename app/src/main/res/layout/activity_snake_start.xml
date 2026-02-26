@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="#1E1E2E"
+    android:fitsSystemWindows="true"
+    android:padding="32dp">
+
+    <!-- Logo / Título -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="SNAKE"
+        android:textColor="#A8E6A3"
+        android:textSize="52sp"
+        android:textStyle="bold"
+        android:fontFamily="monospace"
+        android:letterSpacing="0.3"
+        android:gravity="center"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="GAME CENTER"
+        android:textColor="#A78BCA"
+        android:textSize="14sp"
+        android:fontFamily="monospace"
+        android:letterSpacing="0.5"
+        android:layout_marginBottom="40dp" />
+
+    <!-- Récord -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="200dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="36dp"
+        app:cardBackgroundColor="#252535"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="4dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="TU RÉCORD"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.3" />
+
+            <TextView
+                android:id="@+id/tv_snake_best"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#F9D0CF"
+                android:textSize="36sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Instrucciones -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Desliza para mover la serpiente"
+        android:textColor="#666680"
+        android:textSize="13sp"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:layout_marginBottom="28dp" />
+
+    <!-- Botón Iniciar — más compacto -->
+    <Button
+        android:id="@+id/btn_snake_start"
+        android:layout_width="200dp"
+        android:layout_height="52dp"
+        android:text="INICIAR"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:fontFamily="monospace"
+        android:backgroundTint="#A8E6A3"
+        android:textColor="#1E1E2E" />
+
+</LinearLayout>

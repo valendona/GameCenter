@@ -1,0 +1,59 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Base application theme. -->
+    <style name="Base.Theme.JuegoMacia" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowTranslucentStatus">false</item>
+        <item name="android:windowTranslucentNavigation">false</item>
+        <item name="android:statusBarColor">#2D2B55</item>
+        <item name="android:navigationBarColor">#2D2B55</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>
+        <!-- Colores base que usan los TextInputLayout -->
+        <item name="colorOnSurface">#F0EEFF</item>
+        <item name="colorOutline">#9D9BC8</item>
+        <item name="colorPrimary">#FF7F7F</item>
+        <item name="colorOnBackground">#F0EEFF</item>
+    </style>
+
+    <style name="Theme.JuegoMacia" parent="Base.Theme.JuegoMacia" />
+    <style name="Theme.JuegoMacia.NoActionBar" parent="Theme.JuegoMacia" />
+
+    <!-- Tema para el Splash -->
+    <style name="Theme.JuegoMacia.Splash" parent="Theme.JuegoMacia.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+
+    <!-- TextInputLayout sobre fondos oscuros -->
+    <style name="DarkTextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/text_input_stroke</item>
+        <item name="boxStrokeWidth">1.5dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="hintTextColor">@color/text_input_hint</item>
+        <item name="android:textColorHint">#9D9BC8</item>
+    </style>
+
+    <!-- AlertDialog pastel -->
+    <style name="DarkAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="android:background">#3A3870</item>
+        <item name="android:textColor">#F0EEFF</item>
+        <item name="android:textColorPrimary">#F0EEFF</item>
+        <item name="colorSurface">#3A3870</item>
+        <item name="colorOnSurface">#F0EEFF</item>
+        <item name="buttonBarPositiveButtonStyle">@style/DarkDialogButtonPositive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/DarkDialogButtonNegative</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/DarkDialogTitle</item>
+    </style>
+
+    <style name="DarkDialogTitle" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
+        <item name="android:textColor">#F0EEFF</item>
+    </style>
+
+    <style name="DarkDialogButtonPositive" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">#FF7F7F</item>
+    </style>
+
+    <style name="DarkDialogButtonNegative" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">#C9B8FF</item>
+    </style>
+
+</resources>
